@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="discovery" aria-labelledby="page-title">
+  <div class="intro">
+    <h1 id="page-title">管院空間查詢</h1>
+    <p>找教室、查設備，也能從樓層圖確認位置。</p>
+    <form class="search" method="get" action="{% url 'room_list' %}">
+      <label>
+        教室編號或名稱
+        <input type="search" name="q" value="{{ keyword }}" placeholder="例如 457、一般教室">
+      </label>
+      <label>
+        樓層
+        <select name="floor">
+          <option value="">全部樓層</option>
+          {% for floor in floors %}
+            <option value="{{ floor.code }}" {% if floor_code == floor.code %}selected{% endif %}>{{ floor.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button class="primary" type="submit">查詢空間 <span aria-hidden="true">→</span></button>
+    </form>
+  </div>
+
+  <aside class="floor-panel" aria-label="樓層平面圖">
+    <h2>樓層平面圖</h2>
+    {% if floors %}
+      <ul>
+        {% for floor in floors %}
+          <li>
+            <a href="{% url 'floor_plan' floor.code %}">
+              <span class="floor-icon" aria-hidden="true"></span>
+              <span>{{ floor.name }}</span>
+              <span class="floor-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>目前尚無樓層資料。</p>
+    {% endif %}
+  </aside>
+</section>
+
+<section class="results" aria-labelledby="results-title">
+  <header class="results-heading">
+    <h2 id="results-title">{% if keyword or floor_code %}查詢結果{% else %}教室空間{% endif %}</h2>
+    <div class="results-meta">
+      <span>共 {{ rooms|length }} 間</span>
+      {% if keyword or floor_code %}<a href="{% url 'room_list' %}">清除篩選</a>{% endif %}
+    </div>
+  </header>
+
+  <ul class="room-grid">
+    {% for room in rooms %}
+      <li>
+        <a class="room" href="{% url 'room_detail' room.code %}">
+          <div class="room-banner">
+            <span class="room-code">{{ room.code }}</span>
+            <span class="room-floor">{{ room.floor.name }}</span>
+          </div>
+          <div class="room-content">
+            <h3>{{ room.name }}</h3>
+            <div class="room-footer">
+              <span>{% if room.capacity is None %}容量待確認{% else %}可容納 {{ room.capacity }} 人{% endif %}</span>
+              <span class="room-link">查看教室 <span aria-hidden="true">↗</span></span>
+            </div>
+          </div>
+        </a>
+      </li>
+    {% empty %}
+      <li class="notice">找不到符合條件的教室。{% if keyword or floor_code %} <a href="{% url 'room_list' %}">查看全部教室</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

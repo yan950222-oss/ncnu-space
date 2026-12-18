@@ -1,0 +1,37 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}暨大管院｜空間查詢{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'spaces/site.css' %}">
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="{% url 'room_list' %}">
+        <span class="brand-symbol" aria-hidden="true"></span>
+        <span><small>國立暨南國際大學</small><strong>管理學院空間查詢</strong></span>
+      </a>
+      <nav class="account" aria-label="帳號">
+        {% if user.is_authenticated %}
+          <span class="username">{{ user.username }}</span>
+          {% if user.is_staff %}<a href="{% url 'admin:index' %}">管理後台</a>{% endif %}
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="outline" type="submit">登出</button>
+          </form>
+        {% else %}
+          <a href="{% url 'login' %}">登入</a>
+          <a class="outline" href="{% url 'register' %}">註冊帳號</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="wrap page">
+    {% for message in messages %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

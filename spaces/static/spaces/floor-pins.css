@@ -1,0 +1,59 @@
+.floor-map {
+  position: relative;
+  width: 100%;
+}
+
+.floor-map img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.floor-pin {
+  position: absolute;
+  display: block;
+  width: 1%;
+  height: 1.7%;
+  transform: translate(-50%, -50%);
+  border: 1px solid #174878;
+  border-radius: 50%;
+  background: #e9f5ffb3;
+}
+
+.floor-pin:not([style]) {
+  visibility: hidden;
+}
+
+.floor-pin--room {
+  inset: 0;
+  width: auto;
+  height: auto;
+  transform: none;
+  border: 0;
+  border-radius: 0;
+  background: #2671b524;
+}
+
+.floor-pin--room:hover,
+.floor-pin--room:focus-visible {
+  background: #2671b55c;
+}
+
+.floor-map-rooms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.floor-map-rooms a {
+  display: inline-block;
+  padding: 7px 12px;
+  border: 1px solid var(--line, #dce4db);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--green, #14443b);
+  font-size: .88rem;
+}

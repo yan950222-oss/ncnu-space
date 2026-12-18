@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ room.code }} {{ room.name }}｜暨大管院空間查詢{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'spaces/room-detail.css' %}">
+
+<div class="room-detail">
+  <nav class="room-detail-nav" aria-label="頁面路徑">
+    <a href="{% url 'room_list' %}"><span aria-hidden="true">←</span> 返回空間查詢</a>
+  </nav>
+
+  <header class="room-detail-hero">
+    <h1><span class="room-detail-code">{{ room.code }}</span> {{ room.name }}</h1>
+    {% if room.floor.code %}
+      {% url 'floor_plan' room.floor.code as floor_url %}
+      {% if floor_url %}
+        <a class="room-detail-map" href="{{ floor_url }}">
+          查看{{ room.floor.name }}平面圖 <span aria-hidden="true">→</span>
+        </a>
+      {% endif %}
+    {% endif %}
+  </header>
+
+  <div class="room-detail-grid">
+    <section class="room-detail-card" aria-labelledby="room-info-title">
+      <h2 id="room-info-title">教室資訊</h2>
+      <dl class="room-detail-facts">
+        <div>
+          <dt>所在樓層</dt>
+          <dd>{{ room.floor.name|default:"待確認" }}</dd>
+        </div>
+        <div>
+          <dt>容納人數</dt>
+          <dd>{% if room.capacity is None %}待確認{% else %}{{ room.capacity }} 人{% endif %}</dd>
+        </div>
+        <div>
+          <dt>管理單位</dt>
+          <dd>{{ room.managing_unit|default:"待確認" }}</dd>
+        </div>
+        <div>
+          <dt>設備</dt>
+          <dd>{{ room.equipment|default:"待確認"|linebreaksbr }}</dd>
+        </div>
+      </dl>
+
+      {% if room.source_url %}
+        <a class="room-detail-source" href="{{ room.source_url }}">查看校方資料 <span aria-hidden="true">→</span></a>
+      {% endif %}
+    </section>
+
+    <section class="room-detail-card room-detail-panorama" aria-labelledby="room-panorama-title">
+      <h2 id="room-panorama-title">360° 全景</h2>
+
+      {% if room.panorama %}
+        <link rel="stylesheet"
+              href="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.css">
+        <script defer src="https://cdn.jsdelivr.net/npm/pannellum@2.5.7/build/pannellum.js"></script>
+        <div id="panorama" class="room-detail-viewer" aria-label="{{ room.code }}教室全景"></div>
+        {{ room.panorama.url|json_script:"panorama-url" }}
+        <script>
+          document.addEventListener("DOMContentLoaded", () => {
+            const viewer = document.getElementById("panorama");
+            const panoramaUrl = JSON.parse(document.getElementById("panorama-url").textContent);
+
+            if (!window.pannellum) {
+              viewer.classList.add("room-detail-empty");
+              viewer.textContent = "全景瀏覽器載入失敗，請重新整理頁面。";
+              return;
+            }
+
+            window.pannellum.viewer(viewer, {
+              type: "equirectangular",
+              panorama: panoramaUrl,
+              autoLoad: false,
+              strings: { loadButtonLabel: "載入 360° 全景" }
+            });
+          });
+        </script>
+      {% else %}
+        <div class="room-detail-empty">
+          <span class="room-detail-orbit" aria-hidden="true">360°</span>
+          <p>這間教室尚未上傳全景照片。</p>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

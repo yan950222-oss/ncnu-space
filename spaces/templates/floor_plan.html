@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ floor.name }}平面圖｜暨大管院空間查詢{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'spaces/floor-pins.css' %}">
+<h1>{{ floor.name }}平面圖</h1>
+
+{% if floor.plan %}
+  <div class="floor-map" id="floor-map">
+    <img src="{{ floor.plan.url }}" alt="管院{{ floor.name }}平面圖">
+    {% for room in pins %}
+      <a class="floor-pin"
+         href="{% url 'room_detail' room.code %}"
+         aria-label="{{ room.code }} {{ room.name }}"
+         data-room="{{ room.code }}"
+         data-x="{{ room.map_x }}"
+         data-y="{{ room.map_y }}"></a>
+    {% endfor %}
+  </div>
+  {% if pins %}
+    <ul class="floor-map-rooms" aria-label="本樓層已標記的教室">
+      {% for room in pins %}
+        <li><a href="{% url 'room_detail' room.code %}">{{ room.code }} {{ room.name }}</a></li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <script defer src="{% static 'spaces/floor-pins.js' %}"></script>
+{% else %}
+  <p>這個樓層尚未上傳平面圖。</p>
+{% endif %}
+{% endblock %}
