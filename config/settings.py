@@ -1,5 +1,6 @@
 """Django settings for the config project."""
 
+import os
 from pathlib import Path
 
 
